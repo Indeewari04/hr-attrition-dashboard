@@ -1,0 +1,96 @@
+// =====================================================================
+// HR Attrition Dashboard - DAX
+// Model: one table 'HR' (the Kaggle CSV, 16 columns kept)
+// Calculated columns: right-click the table name > New column
+// Measures: Home > New measure
+// =====================================================================
+
+// ---------- Calculated columns on HR ----------
+Attrition Flag = IF ( HR[Attrition] = "Yes", 1, 0 )
+
+Age Group =
+SWITCH (
+    TRUE (),
+    HR[Age] < 25, "Under 25",
+    HR[Age] < 35, "25-34",
+    HR[Age] < 45, "35-44",
+    HR[Age] < 55, "45-54",
+    "55+"
+)
+
+Age Group Order =
+SWITCH (
+    TRUE (),
+    HR[Age] < 25, 1,
+    HR[Age] < 35, 2,
+    HR[Age] < 45, 3,
+    HR[Age] < 55, 4,
+    5
+)
+
+Income Band =
+SWITCH (
+    TRUE (),
+    HR[MonthlyIncome] < 3000, "Under 3K",
+    HR[MonthlyIncome] < 6000, "3K-6K",
+    HR[MonthlyIncome] < 10000, "6K-10K",
+    "10K+"
+)
+
+Income Band Order =
+SWITCH (
+    TRUE (),
+    HR[MonthlyIncome] < 3000, 1,
+    HR[MonthlyIncome] < 6000, 2,
+    HR[MonthlyIncome] < 10000, 3,
+    4
+)
+
+Tenure Band =
+SWITCH (
+    TRUE (),
+    HR[YearsAtCompany] < 2, "0-1 yrs",
+    HR[YearsAtCompany] < 5, "2-4 yrs",
+    HR[YearsAtCompany] < 10, "5-9 yrs",
+    "10+ yrs"
+)
+
+Tenure Band Order =
+SWITCH (
+    TRUE (),
+    HR[YearsAtCompany] < 2, 1,
+    HR[YearsAtCompany] < 5, 2,
+    HR[YearsAtCompany] < 10, 3,
+    4
+)
+
+Promotion Band =
+SWITCH (
+    TRUE (),
+    HR[YearsSinceLastPromotion] <= 1, "0-1 yrs",
+    HR[YearsSinceLastPromotion] <= 3, "2-3 yrs",
+    HR[YearsSinceLastPromotion] <= 6, "4-6 yrs",
+    "7+ yrs"
+)
+
+Promotion Band Order =
+SWITCH (
+    TRUE (),
+    HR[YearsSinceLastPromotion] <= 1, 1,
+    HR[YearsSinceLastPromotion] <= 3, 2,
+    HR[YearsSinceLastPromotion] <= 6, 3,
+    4
+)
+// Then, for each band column: select it > Column tools > Sort by column > its "... Order" column
+
+// ---------- Measures on HR ----------
+Total Employees      = COUNTROWS ( HR )
+Attrition Count      = SUM ( HR[Attrition Flag] )
+Attrition Rate %     = DIVIDE ( [Attrition Count], [Total Employees] )   // format: Percentage
+Avg Monthly Income   = AVERAGE ( HR[MonthlyIncome] )
+Avg Years at Company = AVERAGE ( HR[YearsAtCompany] )
+
+// Text versions for the cards: a card can round numbers to "1K" / "$7K" when
+// Display units is Auto; formatting as text avoids that.
+Total Employees Text    = FORMAT ( [Total Employees], "#,##0" )
+Avg Monthly Income Text = FORMAT ( [Avg Monthly Income], "$#,##0" )

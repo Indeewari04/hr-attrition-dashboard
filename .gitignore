@@ -1,0 +1,5 @@
+# The dataset and the .pbix (which embeds the data) are not published here
+*.csv
+*.xlsx
+*.pbix
+*.pbit
